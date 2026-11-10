@@ -21,56 +21,31 @@ import "@esri/calcite-components/components/calcite-navigation";
 import "@esri/calcite-components/components/calcite-navigation-logo";
 
 // Import modules and types from the SDK's core API
-import Graphic from "@arcgis/core/Graphic.js";
-import Point from "@arcgis/core/geometry/Point.js";
-import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol.js";
-import SimpleLineSymbol from "@arcgis/core/symbols/SimpleLineSymbol.js";
 import type WebMap from "@arcgis/core/WebMap.js";
+import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer";
+
+const USGS_URL = 
+  "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
 
 export function App(): React.JSX.Element {
   const [navHeading, setNavHeading] = useState("");
   const [navDescription, setNavDescription] = useState("");
 
-  const handleViewReady = (event: CustomEvent): void => {
+  const handleViewReady = (event: CustomEvnt): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
 
-    // Use metadata from the Web Map to populate the header
-    const map = viewElement.map as WebMap;
-    const portalItem = map.portalItem;
-    const title = portalItem?.title ? portalItem.title : "A web map";
-    const description = portalItem?.description ? portalItem.description : "ArcGIS Maps SDK for JavaScript template";
+    // Set Navigation Heading and Description
+    setNavHeading("Earthquake Explorer");
+    setNavDescription("USGS M2.5+ earthquakes, past 7 days");
 
-    setNavHeading(title);
-    setNavDescription(description);
-
-    // Define a point geometry
-    const point = new Point({
-      longitude: -98.38,
-      latitude: 38.34,
+    // Define the earthquake layer from USGS
+    const quakeLayer = new GeoJSONLayer({
+      url: USGS_URL,
+      title: "Earthquakes",
     });
 
-    // Create an outline for the marker symbol
-    const outline = new SimpleLineSymbol({
-      color: "white",
-      width: 2,
-    });
-
-    // Create a symbol for drawing the point
-    const symbol = new SimpleMarkerSymbol({
-      style: "triangle",
-      size: 20,
-      color: "red",
-      outline,
-    });
-
-    // Create a graphic and add the geometry and symbol to it
-    const pointGraphic = new Graphic({
-      geometry: point,
-      symbol,
-    });
-
-    // Add a graphic to demonstrate custom visualizations beyond Web Map content
-    viewElement.graphics.add(pointGraphic);
+    // Add the new earthquake layer to the map
+    viewElement.map?.add(quakeLayer)
   };
 
   return (
@@ -89,8 +64,10 @@ export function App(): React.JSX.Element {
       {/* The basemap, extent, zoom and more are provided by the Web Map (item-id) */}
       {/* Note: popup-component-enabled enables the Popup component (beta). See https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-map/#popupComponentEnabled for details. */}
       <arcgis-map
-        item-id="dd4b2f25487d4a37a45093ba6acd026d"
-        popup-component-enabled
+        basemap = "dark-gray-vector"
+        center = "-100, 35"
+        zoom = {3}
+        popup-component-enabled 
         onarcgisViewReadyChange={handleViewReady}
       >
         <arcgis-zoom slot="top-left" />
@@ -98,12 +75,6 @@ export function App(): React.JSX.Element {
         <arcgis-expand slot="bottom-left">
           <arcgis-legend></arcgis-legend>
         </arcgis-expand>
-        {/*  A Feature Layer in the Web Map has an associated chart (layer-item-id) */}
-        <arcgis-chart
-          layer-item-id="b1717962dab247ad93eaca257b32fe02"
-          chart-index="1"
-          slot="bottom-right"
-        ></arcgis-chart>
       </arcgis-map>
     </calcite-shell>
   );
