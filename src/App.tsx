@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Optional: If you're loading secure web maps
 // import { configureOAuth } from "./auth/configureOAuth";
@@ -18,6 +18,10 @@ import "@arcgis/map-components/components/arcgis-zoom";
 import "@esri/calcite-components/components/calcite-shell";
 import "@esri/calcite-components/components/calcite-navigation";
 import "@esri/calcite-components/components/calcite-navigation-logo";
+import "@esri/calcite-components/components/calcite-shell-panel";
+import "@esri/calcite-components/components/calcite-panel";
+import "@esri/calcite-components/components/calcite-label";
+import "@esri/calcite-components/components/calcite-slider";
 
 // Import modules and types from the SDK's core API
 import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer.js";
@@ -90,6 +94,12 @@ function createQuakeLayer(): GeoJSONLayer {
 export function App(): React.JSX.Element {
   const [navHeading, setNavHeading] = useState("");
   const [navDescription, setNavDescription] = useState("");
+  const [quakeLayer] = useState(createQuakeLayer);
+  const [minMag, setMinMag] = useState(2.5);
+
+  useEffect(() => {
+    quakeLayer.definitionExpression = `mag >= ${minMag}`;
+  }, [quakeLayer, minMag]);
 
   const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
@@ -99,7 +109,7 @@ export function App(): React.JSX.Element {
     setNavDescription("USGS M2.5+ earthquakes, past 7 days");
 
     // Add the new earthquake layer to the map
-    viewElement.map?.add(createQuakeLayer())
+    viewElement.map?.add(quakeLayer)
   };
 
   return (
@@ -116,6 +126,25 @@ export function App(): React.JSX.Element {
       </calcite-navigation>
       {/* The Map component fits to the size of the parent element  */}
       {/* Note: popup-component-enabled enables the Popup component (beta). See https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-map/#popupComponentEnabled for details. */}
+      <calcite-shell-panel slot="panel-start">
+        <calcite-panel heading="Filters">
+          <div style={{ padding: "var(--calcite-spacing-md)" }}>
+            <calcite-label>
+              Minimum magnitude: {minMag.toFixed(1)}
+              <calcite-slider
+                min={2.5}
+                max={7}
+                step={0.1}
+                value={minMag}
+                oncalciteSliderChange={(event: CustomEvent) => {
+                  const value = (event.target as HTMLCalciteSliderElement).value;
+                  if (typeof value === "number") setMinMag(value);
+                }}
+              ></calcite-slider>
+            </calcite-label>
+          </div>
+        </calcite-panel>
+      </calcite-shell-panel>
       <arcgis-map
         basemap = "dark-gray-vector"
         center = "-100, 35"
