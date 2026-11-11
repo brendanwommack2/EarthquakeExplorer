@@ -47,6 +47,16 @@ function createQuakeLayer(): GeoJSONLayer {
             { value: 7, size: 40 },
           ],
         },
+        {
+          type: "color",
+          valueExpression: "Geometry($feature).z",
+          valueExpressionTitle: "Depth (km)", // legend heading
+          stops: [
+            { value: 0, color: "#f0f921" },   // shallow
+            { value: 70, color: "#cc4778" },  // intermediate
+            { value: 300, color: "#7e03a8" }, // deep
+          ]
+        },
       ],
     }),
   });
