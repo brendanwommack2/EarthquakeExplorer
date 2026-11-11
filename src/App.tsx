@@ -15,37 +15,56 @@ import "@arcgis/map-components/components/arcgis-legend";
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-search";
 import "@arcgis/map-components/components/arcgis-zoom";
-import "@arcgis/charts-components/components/arcgis-chart";
 import "@esri/calcite-components/components/calcite-shell";
 import "@esri/calcite-components/components/calcite-navigation";
 import "@esri/calcite-components/components/calcite-navigation-logo";
 
 // Import modules and types from the SDK's core API
-import type WebMap from "@arcgis/core/WebMap.js";
-import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer";
+import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer.js";
+import SimpleRenderer from "@arcgis/core/renderers/SimpleRenderer.js";
+import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol.js";
 
 const USGS_URL = 
   "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
+
+function createQuakeLayer(): GeoJSONLayer {
+  return new GeoJSONLayer({
+    url: USGS_URL,
+    title: "Earthquakes",
+    renderer: new SimpleRenderer({
+      symbol: new SimpleMarkerSymbol({
+        style: "circle",
+        color: [255, 140, 0, 0.6], // orange, 60% opaque
+        outline: { color: [255, 255, 255, 0.6], width: 0.5 },
+      }),
+      visualVariables: [
+        {
+          type: "size",
+          field: "mag",
+          stops: [
+            { value: 2.5, size: 4 },
+            { value: 5, size: 14 },
+            { value: 7, size: 40 },
+          ],
+        },
+      ],
+    }),
+  });
+}
 
 export function App(): React.JSX.Element {
   const [navHeading, setNavHeading] = useState("");
   const [navDescription, setNavDescription] = useState("");
 
-  const handleViewReady = (event: CustomEvnt): void => {
+  const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
 
     // Set Navigation Heading and Description
     setNavHeading("Earthquake Explorer");
     setNavDescription("USGS M2.5+ earthquakes, past 7 days");
 
-    // Define the earthquake layer from USGS
-    const quakeLayer = new GeoJSONLayer({
-      url: USGS_URL,
-      title: "Earthquakes",
-    });
-
     // Add the new earthquake layer to the map
-    viewElement.map?.add(quakeLayer)
+    viewElement.map?.add(createQuakeLayer())
   };
 
   return (
