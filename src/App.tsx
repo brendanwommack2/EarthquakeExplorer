@@ -23,6 +23,7 @@ import "@esri/calcite-components/components/calcite-navigation-logo";
 import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer.js";
 import SimpleRenderer from "@arcgis/core/renderers/SimpleRenderer.js";
 import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol.js";
+import PopupTemplate from "@arcgis/core/PopupTemplate.js";
 
 const USGS_URL = 
   "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
@@ -59,6 +60,30 @@ function createQuakeLayer(): GeoJSONLayer {
         },
       ],
     }),
+    popupTemplate: new PopupTemplate({
+      title: "M {mag} - {place}", 
+      content: [
+        {
+          type: "fields",
+          fieldInfos: [
+            { fieldName: "expression/when", label: "Time" },
+            { fieldName: "expression/depth", label: "Depth" },
+          ],
+        },
+      ], 
+      expressionInfos: [
+        {
+          name: "when",
+          title: "Time",
+          expression: "Text(Date($feature.time), 'MMM D, Y h:mm A')",
+        },
+        {
+          name: "depth",
+          title: "Depth",
+          expression: "Round(Geometry($feature).z, 1) + ' km'",
+        },
+      ],
+    }),
   });
 }
 
@@ -90,7 +115,6 @@ export function App(): React.JSX.Element {
         ></calcite-navigation-logo>
       </calcite-navigation>
       {/* The Map component fits to the size of the parent element  */}
-      {/* The basemap, extent, zoom and more are provided by the Web Map (item-id) */}
       {/* Note: popup-component-enabled enables the Popup component (beta). See https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-map/#popupComponentEnabled for details. */}
       <arcgis-map
         basemap = "dark-gray-vector"
