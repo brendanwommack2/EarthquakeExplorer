@@ -22,6 +22,8 @@ import "@esri/calcite-components/components/calcite-shell-panel";
 import "@esri/calcite-components/components/calcite-panel";
 import "@esri/calcite-components/components/calcite-label";
 import "@esri/calcite-components/components/calcite-slider";
+import "@esri/calcite-components/components/calcite-segmented-control";
+import "@esri/calcite-components/components/calcite-segmented-control-item";
 
 // Import modules and types from the SDK's core API
 import GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer.js";
@@ -96,25 +98,29 @@ export function App(): React.JSX.Element {
   const [navDescription, setNavDescription] = useState("");
   const [quakeLayer] = useState(createQuakeLayer);
   const [minMag, setMinMag] = useState(2.5);
+  const [hours, setHours] = useState(168); // 168 hours = 7 days
 
   useEffect(() => {
-    quakeLayer.definitionExpression = `mag >= ${minMag}`;
-  }, [quakeLayer, minMag]);
+    const cutoffMs = Date.now() - hours * 60 * 60 * 1000;
+    quakeLayer.definitionExpression = `mag >= ${minMag} AND time > ${cutoffMs}`;
+  }, [quakeLayer, minMag, hours]);
 
   const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
 
     // Set Navigation Heading and Description
     setNavHeading("Earthquake Explorer");
-    setNavDescription("USGS M2.5+ earthquakes, past 7 days");
+    setNavDescription("USGS M2.5+ earthquakes");
 
     // Add the new earthquake layer to the map
-    viewElement.map?.add(quakeLayer)
+    viewElement.map?.add(quakeLayer);
   };
 
   return (
     // The Shell component is used as a layout for this template
-    <calcite-shell content-behind>
+    <calcite-shell 
+    content-behind
+    class="calcite-mode-dark">
       <calcite-navigation slot="header">
         {/* Heading and description dynamically populated */}
         <calcite-navigation-logo
@@ -124,8 +130,6 @@ export function App(): React.JSX.Element {
           slot="logo"
         ></calcite-navigation-logo>
       </calcite-navigation>
-      {/* The Map component fits to the size of the parent element  */}
-      {/* Note: popup-component-enabled enables the Popup component (beta). See https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-map/#popupComponentEnabled for details. */}
       <calcite-shell-panel slot="panel-start">
         <calcite-panel heading="Filters">
           <div style={{ padding: "var(--calcite-spacing-md)" }}>
@@ -141,6 +145,26 @@ export function App(): React.JSX.Element {
                   if (typeof value === "number") setMinMag(value);
                 }}
               ></calcite-slider>
+            </calcite-label>
+            <calcite-label>
+              Time range
+              <calcite-segmented-control
+                width="full"
+                oncalciteSegmentedControlChange={(event: CustomEvent) => {
+                  const value = (event.target as HTMLCalciteSegmentedControlElement).value;
+                  setHours(Number(value));
+                }}
+              >
+                <calcite-segmented-control-item value="1" checked={hours === 1}>
+                  1 hr
+                </calcite-segmented-control-item>
+                <calcite-segmented-control-item value="24" checked={hours === 24}>
+                  24 hr
+                </calcite-segmented-control-item>
+                <calcite-segmented-control-item value="168" checked={hours === 168}>
+                  7 days
+                </calcite-segmented-control-item>
+              </calcite-segmented-control>
             </calcite-label>
           </div>
         </calcite-panel>
