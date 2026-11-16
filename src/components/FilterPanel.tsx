@@ -1,0 +1,67 @@
+import "@esri/calcite-components/components/calcite-panel";
+import "@esri/calcite-components/components/calcite-label";
+import "@esri/calcite-components/components/calcite-slider";
+import "@esri/calcite-components/components/calcite-segmented-control";
+import "@esri/calcite-components/components/calcite-segmented-control-item";
+
+import { MIN_MAG, MAX_MAG } from "../layers/quakeLayer";
+
+const TIME_OPTIONS = [
+  { label: "1 hr", hours: 1 },
+  { label: "24 hr", hours: 24 },
+  { label: "7 days", hours: 168 },
+];
+
+interface FilterPanelProps {
+  minMag: number;
+  hours: number;
+  onMinMagChange: (value: number) => void;
+  onHoursChange: (value: number) => void;
+}
+
+export function FilterPanel({
+  minMag,
+  hours,
+  onMinMagChange,
+  onHoursChange,
+}: FilterPanelProps): React.JSX.Element {
+  return (
+    <calcite-panel heading="Filters">
+      <div style={{ padding: "var(--calcite-spacing-md)" }}>
+        <calcite-label>
+          Minimum magnitude: {minMag.toFixed(1)}
+          <calcite-slider
+            min={MIN_MAG}
+            max={MAX_MAG}
+            step={0.1}
+            value={minMag}
+            oncalciteSliderChange={(event: CustomEvent) => {
+              const value = (event.target as HTMLCalciteSliderElement).value;
+              if (typeof value === "number") onMinMagChange(value);
+            }}
+          ></calcite-slider>
+        </calcite-label>
+        <calcite-label>
+          Time range
+          <calcite-segmented-control
+            width="full"
+            oncalciteSegmentedControlChange={(event: CustomEvent) => {
+              const value = (event.target as HTMLCalciteSegmentedControlElement).value;
+              onHoursChange(Number(value));
+            }}
+          >
+            {TIME_OPTIONS.map((option) => (
+              <calcite-segmented-control-item
+                key={option.hours}
+                value={String(option.hours)}
+                checked={hours === option.hours}
+              >
+                {option.label}
+              </calcite-segmented-control-item>
+            ))}
+          </calcite-segmented-control>
+        </calcite-label>
+      </div>
+    </calcite-panel>
+  );
+}
