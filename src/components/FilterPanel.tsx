@@ -3,6 +3,7 @@ import "@esri/calcite-components/components/calcite-label";
 import "@esri/calcite-components/components/calcite-slider";
 import "@esri/calcite-components/components/calcite-segmented-control";
 import "@esri/calcite-components/components/calcite-segmented-control-item";
+import "@esri/calcite-components/components/calcite-notice";
 
 import { MIN_MAG, MAX_MAG } from "../layers/quakeLayer";
 
@@ -15,6 +16,7 @@ const TIME_OPTIONS = [
 interface FilterPanelProps {
   minMag: number;
   hours: number;
+  quakeCount: number | null;
   onMinMagChange: (value: number) => void;
   onHoursChange: (value: number) => void;
 }
@@ -22,6 +24,7 @@ interface FilterPanelProps {
 export function FilterPanel({
   minMag,
   hours,
+  quakeCount,
   onMinMagChange,
   onHoursChange,
 }: FilterPanelProps): React.JSX.Element {
@@ -61,6 +64,11 @@ export function FilterPanel({
             ))}
           </calcite-segmented-control>
         </calcite-label>
+        <calcite-notice open icon="information" scale="s">
+          <div slot="message">
+            {quakeCount === null ? "Loading…" : `Showing ${quakeCount} quakes`}
+          </div>
+        </calcite-notice>
       </div>
     </calcite-panel>
   );

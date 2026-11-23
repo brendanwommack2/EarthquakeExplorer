@@ -30,9 +30,22 @@ export function App(): React.JSX.Element {
   const [quakeLayer] = useState(createQuakeLayer);
   const [minMag, setMinMag] = useState(MIN_MAG);
   const [hours, setHours] = useState(DEFAULT_HOURS);
+  const [quakeCount, setQuakeCount] = useState<number | null>(null);
 
   useEffect(() => {
     applyQuakeFilter(quakeLayer, minMag, hours);
+
+    let cancelled = false;
+    quakeLayer
+      .queryFeatureCount()
+      .then((count) => {
+        if (!cancelled) setQuakeCount(count);
+      })
+      .catch(console.error);
+
+    return () => {
+      cancelled = true;
+    };
   }, [quakeLayer, minMag, hours]);
 
   const handleViewReady = (event: CustomEvent): void => {
@@ -50,7 +63,7 @@ export function App(): React.JSX.Element {
     // The Shell component is used as a layout for this template
     <calcite-shell 
     content-behind
-    class="calcite-mode-dark">
+    className="calcite-mode-dark">
       <calcite-navigation slot="header">
         {/* Heading and description dynamically populated */}
         <calcite-navigation-logo
@@ -64,6 +77,7 @@ export function App(): React.JSX.Element {
         <FilterPanel
           minMag={minMag}
           hours={hours}
+          quakeCount = {quakeCount}
           onMinMagChange={setMinMag}
           onHoursChange={setHours}
         />
