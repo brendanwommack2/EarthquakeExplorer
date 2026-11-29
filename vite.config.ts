@@ -10,5 +10,6 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    cssMinify: false, // Lightning CSS minification broke Calcite/ArcGIS styles in production builds, worked in dev
   },
 });
