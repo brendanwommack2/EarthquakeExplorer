@@ -12,6 +12,8 @@ import "@esri/calcite-components/components/calcite-shell";
 import "@esri/calcite-components/components/calcite-navigation";
 import "@esri/calcite-components/components/calcite-navigation-logo";
 
+import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
+
 // Imports for the earthquake layer
 import {
   createQuakeLayer,
@@ -51,18 +53,8 @@ export function App(): React.JSX.Element {
   const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
 
-    viewElement.constraints = {
-      minZoom: 2,
-      rotationEnabled: false,
-      geometry: {
-        type: "extent",
-        xmin: -40000000, // wide on purpose, so horizontal wrapping still works
-        xmax: 40000000,
-        ymin: -10000000,
-        ymax: 10000000,
-        spatialReference: { wkid: 102100 },
-      },
-    };
+    viewElement.constraints.minZoom = 1;
+    viewElement.constraints.rotationEnabled = false;
 
     // Set Navigation Heading and Description
     setNavHeading("Earthquake Explorer");
@@ -70,6 +62,18 @@ export function App(): React.JSX.Element {
 
     // Add the new earthquake layer to the map
     viewElement.map?.add(quakeLayer);
+
+    const MAX_Y = 15000000; // about 80° latitude; tune by eye
+
+    reactiveUtils.watch(
+      () => viewElement.center?.y,
+      (y) => {
+        if (y === undefined || Math.abs(y) <= MAX_Y) return;
+        const center = viewElement.center.clone();
+        center.y = Math.sign(y) * MAX_Y;
+        viewElement.center = center;
+      },
+    );
   };
 
   return (
