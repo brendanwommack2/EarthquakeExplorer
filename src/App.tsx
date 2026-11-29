@@ -51,6 +51,19 @@ export function App(): React.JSX.Element {
   const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
 
+    viewElement.constraints = {
+      minZoom: 2,
+      rotationEnabled: false,
+      geometry: {
+        type: "extent",
+        xmin: -40000000, // wide on purpose, so horizontal wrapping still works
+        xmax: 40000000,
+        ymin: -10000000,
+        ymax: 10000000,
+        spatialReference: { wkid: 102100 },
+      },
+    };
+
     // Set Navigation Heading and Description
     setNavHeading("Earthquake Explorer");
     setNavDescription("USGS M2.5+ earthquakes");
@@ -85,8 +98,8 @@ export function App(): React.JSX.Element {
       <arcgis-map
         id = "quake-map"
         basemap = "dark-gray-vector"
-        center = "-100, 35"
-        zoom = {3}
+        center="200, 40"
+        zoom = {2}
         popup-component-enabled 
         onarcgisViewReadyChange={handleViewReady}
       >
