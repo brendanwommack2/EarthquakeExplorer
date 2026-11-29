@@ -25,6 +25,7 @@ export function createQuakeLayer(): GeoJSONLayer {
         {
           type: "size",
           field: "mag",
+          legendOptions: { title: "Magnitude" },
           stops: [
             { value: 2.5, size: 4 },
             { value: 5, size: 14 },
@@ -36,10 +37,10 @@ export function createQuakeLayer(): GeoJSONLayer {
           valueExpression: "Geometry($feature).z",
           valueExpressionTitle: "Depth (km)", // legend heading
           stops: [
-            { value: 0, color: "#f0f921" },   // shallow
-            { value: 70, color: "#cc4778" },  // intermediate
-            { value: 300, color: "#7e03a8" }, // deep
-          ]
+            { value: 0, color: "#f0f921", label: "0 (shallow)" },
+            { value: 70, color: "#cc4778" },
+            { value: 300, color: "#7e03a8", label: "300+ (deep)" },
+          ],
         },
       ],
     }),

@@ -62,7 +62,7 @@ export function App(): React.JSX.Element {
   return (
     // The Shell component is used as a layout for this template
     <calcite-shell 
-    content-behind
+    //content-behind
     className="calcite-mode-dark">
       <calcite-navigation slot="header">
         {/* Heading and description dynamically populated */}
@@ -83,6 +83,7 @@ export function App(): React.JSX.Element {
         />
       </calcite-shell-panel>
       <arcgis-map
+        id = "quake-map"
         basemap = "dark-gray-vector"
         center = "-100, 35"
         zoom = {3}
@@ -91,9 +92,6 @@ export function App(): React.JSX.Element {
       >
         <arcgis-zoom slot="top-left" />
         <arcgis-search slot="top-right" />
-        <arcgis-expand slot="bottom-left">
-          <arcgis-legend></arcgis-legend>
-        </arcgis-expand>
       </arcgis-map>
     </calcite-shell>
   );

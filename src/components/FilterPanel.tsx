@@ -4,6 +4,8 @@ import "@esri/calcite-components/components/calcite-slider";
 import "@esri/calcite-components/components/calcite-segmented-control";
 import "@esri/calcite-components/components/calcite-segmented-control-item";
 import "@esri/calcite-components/components/calcite-notice";
+import "@arcgis/map-components/components/arcgis-legend";
+import "@esri/calcite-components/components/calcite-block";
 
 import { MIN_MAG, MAX_MAG } from "../layers/quakeLayer";
 
@@ -70,6 +72,9 @@ export function FilterPanel({
           </div>
         </calcite-notice>
       </div>
+      <calcite-block heading="Legend" collapsible open>
+        <arcgis-legend reference-element="quake-map"></arcgis-legend>
+      </calcite-block>
     </calcite-panel>
   );
 }
