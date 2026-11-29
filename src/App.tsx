@@ -88,6 +88,7 @@ export function App(): React.JSX.Element {
           description={navDescription}
           heading-level="1"
           slot="logo"
+          style={{ paddingBottom: "var(--calcite-spacing-md)" }}
         ></calcite-navigation-logo>
       </calcite-navigation>
       <calcite-shell-panel slot="panel-start">
