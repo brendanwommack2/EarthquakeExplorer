@@ -16,7 +16,8 @@ An interactive web map of recent earthquakes, built with the ArcGIS Maps SDK for
 - **Popups:** click a quake to see magnitude, location, local time, and depth.
 - **Filters:** a minimum-magnitude slider and a time-range selector (1 hour, 24 hours, 7 days) that update the map immediately.
 - **Result count:** a "Showing N quakes" readout that reflects the active filters.
-- **Legend and search:** an expandable legend generated from the renderer, plus address and place search.
+- **Legend:** a collapsible legend in the side panel, generated from the layer's renderer so it always matches the map.
+- **Pacific-centered view:** the map opens centered on the Pacific, where most seismic activity is, with limits on how far out you can zoom and how far you can pan north or south.
 ## Tech stack
  
 | Area | Tools |
@@ -71,7 +72,7 @@ src/
 State lives in `App`, and the map follows it:
  
 1. `App` holds `minMag` and `hours` in React state.
-2. `FilterPanel` receives them as props and reports changes through callbacks (`onMinMagChange`, `onHoursChange`). It owns no state, so it is a controlled component.
+2. `FilterPanel` receives them as props and reports changes through callbacks (`onMinMagChange`, `onHoursChange`). The controls own no state, so they are controlled components.
 3. A `useEffect` in `App` calls `applyQuakeFilter`, which builds a single `definitionExpression` (for example `mag >= 4 AND time > 1731340800000`) and sets it on the layer.
 4. The same effect calls `queryFeatureCount()` and stores the result in state for the readout. A `cancelled` flag in the effect cleanup prevents an older, slower query from overwriting a newer one.
 Both filters feed one expression because a layer has only one `definitionExpression`.
