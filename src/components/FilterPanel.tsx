@@ -72,7 +72,7 @@ export function FilterPanel({
           </div>
         </calcite-notice>
       </div>
-      <calcite-block heading="Legend" collapsible open>
+      <calcite-block heading="Legend" expandable expanded>
         <arcgis-legend 
           reference-element="quake-map"
           style={{ display: "block", width: "100%", boxSizing: "border-box" }}

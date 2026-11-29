@@ -3,6 +3,8 @@ import SimpleRenderer from "@arcgis/core/renderers/SimpleRenderer.js";
 import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol.js";
 import PopupTemplate from "@arcgis/core/PopupTemplate.js";
 
+import type Point from "@arcgis/core/geometry/Point.js";
+
 export const MIN_MAG = 2.5;
 export const MAX_MAG = 7;
 export const DEFAULT_HOURS = 168; // 7 days
@@ -78,4 +80,38 @@ export function applyQuakeFilter(
 ): void {
   const cutoffMs = Date.now() - hours * 60 * 60 * 1000;
   layer.definitionExpression = `mag >= ${minMag} AND time > ${cutoffMs}`;
+}
+
+export interface Quake {
+  id: number | string;
+  mag: number;
+  place: string;
+  time: number; // epoch milliseconds, same as the feed
+  longitude: number;
+  latitude: number;
+}
+
+export async function fetchTopQuakes(
+  layer: GeoJSONLayer,
+  limit = 20
+): Promise<Quake[]> {
+  const result = await layer.queryFeatures({
+    where: "1=1",
+    outFields: ["mag", "place", "time"],
+    orderByFields: ["mag DESC"],
+    num: limit,
+    returnGeometry: true,
+  });
+
+  return result.features.map((feature, index) => {
+    const point = feature.geometry as Point;
+    return {
+      id: feature.getObjectId() ?? index,
+      mag: feature.attributes.mag,
+      place: feature.attributes.place,
+      time: feature.attributes.time,
+      longitude: point.longitude ?? 0,
+      latitude: point.latitude ?? 0,
+    };
+  });
 }

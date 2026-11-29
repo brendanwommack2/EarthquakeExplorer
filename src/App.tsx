@@ -18,8 +18,10 @@ import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
 import {
   createQuakeLayer,
   applyQuakeFilter,
+  fetchTopQuakes,
   MIN_MAG,
   DEFAULT_HOURS,
+  type Quake,
 } from "./layers/quakeLayer";
 
 // Import for the filter panel component
@@ -33,15 +35,17 @@ export function App(): React.JSX.Element {
   const [minMag, setMinMag] = useState(MIN_MAG);
   const [hours, setHours] = useState(DEFAULT_HOURS);
   const [quakeCount, setQuakeCount] = useState<number | null>(null);
+  const [quakes, setQuakes] = useState<Quake[]>([]);
 
   useEffect(() => {
     applyQuakeFilter(quakeLayer, minMag, hours);
 
     let cancelled = false;
-    quakeLayer
-      .queryFeatureCount()
-      .then((count) => {
-        if (!cancelled) setQuakeCount(count);
+    Promise.all([quakeLayer.queryFeatureCount(), fetchTopQuakes(quakeLayer)])
+      .then(([count, top]) => {
+        if (cancelled) return;
+        setQuakeCount(count);
+        setQuakes(top);
       })
       .catch(console.error);
 
@@ -49,6 +53,11 @@ export function App(): React.JSX.Element {
       cancelled = true;
     };
   }, [quakeLayer, minMag, hours]);
+
+  // temporary test use
+  useEffect(() => {
+  console.log(quakes.slice(0, 3));
+}, [quakes]);
 
   const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
