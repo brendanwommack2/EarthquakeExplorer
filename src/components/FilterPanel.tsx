@@ -9,6 +9,9 @@ import "@esri/calcite-components/components/calcite-block";
 
 import { MIN_MAG, MAX_MAG } from "../layers/quakeLayer";
 
+import { QuakeList } from "./QuakeList";
+import type { Quake } from "../layers/quakeLayer";
+
 const TIME_OPTIONS = [
   { label: "1 hr", hours: 1 },
   { label: "24 hr", hours: 24 },
@@ -19,16 +22,20 @@ interface FilterPanelProps {
   minMag: number;
   hours: number;
   quakeCount: number | null;
+  quakes: Quake[];
   onMinMagChange: (value: number) => void;
   onHoursChange: (value: number) => void;
+  onSelectQuake: (quake: Quake) => void;
 }
 
 export function FilterPanel({
   minMag,
   hours,
   quakeCount,
+  quakes,
   onMinMagChange,
   onHoursChange,
+  onSelectQuake
 }: FilterPanelProps): React.JSX.Element {
   return (
     <calcite-panel heading="Filters">
@@ -72,6 +79,7 @@ export function FilterPanel({
           </div>
         </calcite-notice>
       </div>
+      <QuakeList quakes={quakes} onSelect={onSelectQuake} />
       <calcite-block heading="Legend" expandable expanded>
         <arcgis-legend 
           reference-element="quake-map"

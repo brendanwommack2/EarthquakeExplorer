@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Individual imports for each Map, Chart and Calcite component
 import "@arcgis/map-components/components/arcgis-expand";
@@ -36,6 +36,7 @@ export function App(): React.JSX.Element {
   const [hours, setHours] = useState(DEFAULT_HOURS);
   const [quakeCount, setQuakeCount] = useState<number | null>(null);
   const [quakes, setQuakes] = useState<Quake[]>([]);
+  const mapRef = useRef<HTMLArcgisMapElement>(null);
 
   useEffect(() => {
     applyQuakeFilter(quakeLayer, minMag, hours);
@@ -54,10 +55,12 @@ export function App(): React.JSX.Element {
     };
   }, [quakeLayer, minMag, hours]);
 
-  // temporary test use
-  useEffect(() => {
-  console.log(quakes.slice(0, 3));
-}, [quakes]);
+  const handleSelectQuake = (quake: Quake): void => {
+    mapRef.current?.goTo(
+      { target: [quake.longitude, quake.latitude], zoom: 6 },
+      { duration: 1000 }
+    );
+  };
 
   const handleViewReady = (event: CustomEvent): void => {
     const viewElement = event.target as HTMLArcgisMapElement;
@@ -105,11 +108,14 @@ export function App(): React.JSX.Element {
           minMag={minMag}
           hours={hours}
           quakeCount = {quakeCount}
+          quakes={quakes}
           onMinMagChange={setMinMag}
           onHoursChange={setHours}
+          onSelectQuake={handleSelectQuake}
         />
       </calcite-shell-panel>
       <arcgis-map
+        ref={mapRef}
         id = "quake-map"
         basemap = "dark-gray-vector"
         center="200, 40"
