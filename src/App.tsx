@@ -6,6 +6,7 @@ import "@arcgis/map-components/components/arcgis-legend";
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-search";
 import "@arcgis/map-components/components/arcgis-zoom";
+import "@arcgis/map-components/components/arcgis-home";
 
 import "@esri/calcite-components/components/calcite-shell-panel";
 import "@esri/calcite-components/components/calcite-shell";
@@ -121,12 +122,13 @@ export function App(): React.JSX.Element {
         ref={mapRef}
         id = "quake-map"
         basemap = "dark-gray-vector"
-        center="200, 40"
+        center="190, 35"
         zoom = {2}
         popup-component-enabled 
         onarcgisViewReadyChange={handleViewReady}
       >
         <arcgis-zoom slot="top-left" />
+        <arcgis-home slot="top-left" />
         <arcgis-search slot="top-right" />
       </arcgis-map>
     </calcite-shell>
