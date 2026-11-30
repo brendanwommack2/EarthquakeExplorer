@@ -16,12 +16,17 @@ function timeAgo(ms: number): string {
 
 interface QuakeListProps {
   quakes: Quake[];
+  total: number | null;
   onSelect: (quake: Quake) => void;
 }
 
-export function QuakeList({ quakes, onSelect }: QuakeListProps): React.JSX.Element {
+export function QuakeList({ quakes, total, onSelect }: QuakeListProps): React.JSX.Element {
   return (
-    <calcite-block heading="Largest quakes" expandable expanded>
+    <calcite-block heading="View largest quakes" 
+    description={total === null ? undefined : `Top ${quakes.length} of ${total}, select a quake to pan to it`}
+    expandable 
+    expanded>
+      {quakes.length === 0 && <p style={{ padding: "var(--calcite-spacing-md)" }}>No quakes match these filters.</p>}
       <calcite-list label="Largest earthquakes">
         {quakes.map((quake) => (
           <calcite-list-item

@@ -77,9 +77,11 @@ export function applyQuakeFilter(
   layer: GeoJSONLayer,
   minMag: number,
   hours: number
-): void {
+): string {
   const cutoffMs = Date.now() - hours * 60 * 60 * 1000;
-  layer.definitionExpression = `mag >= ${minMag} AND time > ${cutoffMs}`;
+  const where = `mag >= ${minMag} AND time > ${cutoffMs}`;
+  layer.definitionExpression = where;
+  return where;
 }
 
 export interface Quake {
@@ -91,12 +93,14 @@ export interface Quake {
   latitude: number;
 }
 
+
 export async function fetchTopQuakes(
   layer: GeoJSONLayer,
+  where: string,
   limit = 20
 ): Promise<Quake[]> {
   const result = await layer.queryFeatures({
-    where: "1=1",
+    where,
     outFields: ["mag", "place", "time"],
     orderByFields: ["mag DESC"],
     num: limit,

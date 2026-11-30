@@ -39,21 +39,24 @@ export function App(): React.JSX.Element {
   const mapRef = useRef<HTMLArcgisMapElement>(null);
 
   useEffect(() => {
-    applyQuakeFilter(quakeLayer, minMag, hours);
+  const where = applyQuakeFilter(quakeLayer, minMag, hours);
 
-    let cancelled = false;
-    Promise.all([quakeLayer.queryFeatureCount(), fetchTopQuakes(quakeLayer)])
-      .then(([count, top]) => {
-        if (cancelled) return;
-        setQuakeCount(count);
-        setQuakes(top);
-      })
-      .catch(console.error);
+  let cancelled = false;
+  Promise.all([
+    quakeLayer.queryFeatureCount({ where }),
+    fetchTopQuakes(quakeLayer, where),
+  ])
+    .then(([count, top]) => {
+      if (cancelled) return;
+      setQuakeCount(count);
+      setQuakes(top);
+    })
+    .catch(console.error);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [quakeLayer, minMag, hours]);
+  return () => {
+    cancelled = true;
+  };
+}, [quakeLayer, minMag, hours]);
 
   const handleSelectQuake = (quake: Quake): void => {
     mapRef.current?.goTo(

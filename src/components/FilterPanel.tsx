@@ -79,7 +79,7 @@ export function FilterPanel({
           </div>
         </calcite-notice>
       </div>
-      <QuakeList quakes={quakes} onSelect={onSelectQuake} />
+      <QuakeList quakes={quakes} total={quakeCount} onSelect={onSelectQuake} />
       <calcite-block heading="Legend" expandable expanded>
         <arcgis-legend 
           reference-element="quake-map"
